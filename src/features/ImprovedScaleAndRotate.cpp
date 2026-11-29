@@ -604,7 +604,7 @@ class $modify(EditorUI) {
         if (objs) {
             auto orig = static_cast<GameObject*>(objs->firstObject())->getRotation();
             m_fields->lockRotationPosition = lockPos;
-            this->rotateObjects(objs, -orig + angle, m_pivotPoint);
+            this->rotateObjects(objs, -orig + angle, m_pivotPoint, false);
             m_fields->lockRotationPosition = false;
         }
     }
