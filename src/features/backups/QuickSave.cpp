@@ -43,18 +43,19 @@ void createAutoSave(LevelEditorLayer* lel) {
 static bool SKIP_NEXT_LLM_SAVE = false;
 class $modify(GManager) {
 	$override
-	void save() {
+	bool save(bool async) {
         auto isLLM = static_cast<LocalLevelManager*>(static_cast<GManager*>(this)) == LocalLevelManager::get();
 		if (isLLM && SKIP_NEXT_LLM_SAVE) {
             SKIP_NEXT_LLM_SAVE = false;
-            return;
+            return true;
 		}
-        GManager::save();
+        bool ok = GManager::save(async);
         // If we have succesfully saved local levels, we can delete the temp quick save directory
-        if (isLLM) {
+        if (ok && isLLM) {
             (void)asp::fs::removeDirAll(getQuickSaveDir(), false);
             (void)asp::fs::removeDirAll(getAutoSaveDir(), false);
         }
+        return ok;
 	}
 };
 class $modify(EditorPauseLayer) {
