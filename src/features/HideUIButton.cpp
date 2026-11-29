@@ -3,6 +3,7 @@
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 #include <utils/Editor.hpp>
+#include <utils/NodeFinder.hpp>
 
 using namespace geode::prelude;
 
@@ -16,14 +17,12 @@ class $modify(HideButtonUI, EditorUI) {
         if (!EditorUI::init(lel))
             return false;
         
-        // The hide UI eye button of BetterEdit is disabled on purpose
-        // (set to true to bring it back)
-        constexpr bool ADD_HIDE_BUTTON = false;
-        if (!ADD_HIDE_BUTTON) {
+        // Off by default (setting "show-hide-ui-button")
+        if (!be::boolSetting("show-hide-ui-button", false)) {
             return true;
         }
 
-        if (auto menu = this->getChildByID("undo-menu")) {
+        if (auto menu = be::findNode(this, { "undo-menu" }, "editor undo-menu")) {
             auto unhideSpr = CircleButtonSprite::createWithSpriteFrameName(
                 "eye-off.png"_spr, 1.f, CircleBaseColor::Gray, CircleBaseSize::Tiny
             );

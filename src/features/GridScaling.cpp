@@ -6,6 +6,7 @@
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/ui/TextInput.hpp>
 #include <utils/Editor.hpp>
+#include <utils/NodeFinder.hpp>
 
 using namespace geode::prelude;
 
@@ -32,14 +33,11 @@ class $modify(GridUI, EditorUI) {
         if (!EditorUI::init(lel))
             return false;
         
-        // The custom grid size controls of BetterEdit are disabled on purpose 
-        // (set to true to bring them back). Reset to the default grid size so 
-        // a previously saved size can't stay active without any way to change it
-        constexpr bool ADD_GRID_CONTROLS = false;
-        if (!ADD_GRID_CONTROLS || !Mod::get()->template getSettingValue<bool>("grid-size-controls")) {
-            if (!ADD_GRID_CONTROLS) {
-                Mod::get()->setSavedValue("grid-size", 30.f);
-            }
+        // Off by default (setting "show-grid-size-controls"). When off, reset 
+        // to the default grid size so a previously saved size can't stay 
+        // active without any way to change it
+        if (!be::boolSetting("show-grid-size-controls", false)) {
+            Mod::get()->setSavedValue("grid-size", 30.f);
             return true;
         }
  

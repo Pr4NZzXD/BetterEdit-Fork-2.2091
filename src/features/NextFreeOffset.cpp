@@ -2,6 +2,7 @@
 #include <Geode/modify/SetGroupIDLayer.hpp>
 #include <utils/NextFreeOffsetInput.hpp>
 #include <utils/Warn.hpp>
+#include <utils/NodeFinder.hpp>
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/EffectGameObject.hpp>
 
@@ -36,7 +37,7 @@ class $modify(SetGroupIDLayer) {
         if (!SetGroupIDLayer::init(obj, objs))
             return false;
         
-        auto nextFreeMenu = m_mainLayer->getChildByID("next-free-menu");
+        auto nextFreeMenu = be::findNode(m_mainLayer, { "next-free-menu" }, "group id next-free-menu");
         if (!nextFreeMenu) return true;
         auto nextFreeOffset = NextFreeOffsetInput<GroupIDSource>::create();
         nextFreeOffset->setID("next-free-offset-input"_spr);

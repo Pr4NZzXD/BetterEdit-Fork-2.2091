@@ -8,6 +8,8 @@
 #undef min
 #undef max
 
+#include <utils/NodeFinder.hpp>
+
 using namespace geode::prelude;
 
 class $modify(ScrollBackLayer, EditorPauseLayer) {
@@ -17,7 +19,7 @@ class $modify(ScrollBackLayer, EditorPauseLayer) {
             return false;
 
         // The menu may not exist in every GD / Node IDs version
-        auto menu = this->getChildByID("small-actions-menu");
+        auto menu = be::findNode(this, { "small-actions-menu" }, "pause small-actions-menu");
         if (!menu) return true;
         
         auto resetScrollSpr = ButtonSprite::create(
