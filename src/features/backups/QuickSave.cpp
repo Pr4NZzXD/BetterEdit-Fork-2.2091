@@ -7,17 +7,18 @@
 #include <cvolton.level-id-api/include/EditorIDs.hpp>
 #include <hjfod.gmd-api/include/GMD.hpp>
 #include <utils/HolyUB.hpp>
+#include <utils/GmdPath.hpp>
 #include <utils/Editor.hpp>
 
 using namespace geode::prelude;
 
-static std::filesystem::path getQuickSaveDir() {
+static asp::fs::Path getQuickSaveDir() {
     return Mod::get()->getSaveDir() / "quicksave";
 }
 
 // Autosave is stored separately, as if you press Exit without saving in the 
 // editor then that should discard autosaves too, but not quicksaves
-static std::filesystem::path getAutoSaveDir() {
+static asp::fs::Path getAutoSaveDir() {
     return Mod::get()->getSaveDir() / "autosave";
 }
 
@@ -40,9 +41,8 @@ class $modify(GManager) {
         GManager::save();
         // If we have succesfully saved local levels, we can delete the temp quick save directory
         if (isLLM) {
-            std::error_code ec;
-            std::filesystem::remove_all(getQuickSaveDir(), ec);
-            std::filesystem::remove_all(getAutoSaveDir(), ec);
+            (void)asp::fs::removeDirAll(getQuickSaveDir(), false);
+            (void)asp::fs::removeDirAll(getAutoSaveDir(), false);
         }
 	}
 };
@@ -63,7 +63,7 @@ class $modify(EditorPauseLayer) {
         (void)file::createDirectoryAll(dir);
         auto res = gmd::exportLevelAsGmd(
             m_editorLayer->m_level,
-            dir / fmt::format("{}.gmd", EditorIDs::getID(m_editorLayer->m_level))
+            be::gmdPath(dir / fmt::format("{}.gmd", EditorIDs::getID(m_editorLayer->m_level)))
         );
         if (!res) {
             log::error("Unable to save level '{}': {}", m_editorLayer->m_level->m_levelName, res.unwrapErr());
@@ -79,10 +79,8 @@ class $modify(EditorPauseLayer) {
         // Discard autosaves on exit without save
         if (fl->getTag() == 1 && btn2) {
             log::warn("Discarding autosaved changes");
-            std::error_code ec;
-            std::filesystem::remove_all(
-                getAutoSaveDir() / fmt::format("{}.gmd", EditorIDs::getID(m_editorLayer->m_level)),
-                ec
+            (void)asp::fs::removeFile(
+                getAutoSaveDir() / fmt::format("{}.gmd", EditorIDs::getID(m_editorLayer->m_level))
             );
         }
         EditorPauseLayer::FLAlert_Clicked(fl, btn2);
@@ -127,13 +125,13 @@ class $modify(MenuLayer) {
         return true;
     }
 
-    static void restoreCrashData(std::filesystem::path const& path) {
+    static void restoreCrashData(asp::fs::PathView path) {
         for (auto file : file::readDirectory(path).unwrapOrDefault()) {
-            auto data = gmd::importGmdAsLevel(file);
+            auto data = gmd::importGmdAsLevel(be::gmdPath(file));
             if (!data) continue;
             auto imported = *data;
 
-            auto num = numFromString<int>(file.stem().string());
+            auto num = numFromString<int>(std::string(file.stem().value_or("")));
             if (!num) continue;
 
             // Restore existing level

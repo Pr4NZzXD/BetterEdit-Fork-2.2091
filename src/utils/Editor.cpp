@@ -7,30 +7,7 @@
 #include <Geode/binding/EditButtonBar.hpp>
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/EffectGameObject.hpp>
-#include <Geode/binding/CCTextInputNode.hpp>
 #include <utils/Warn.hpp>
-
-// i hate touch prioi hate touch prioi hate touch prioi hate touch prioi hate 
-// touch prioi hate touch prioi hate touch prioi hate touch prioi hate touch 
-// aka fix that will make you audibly say "kill yourself"
-class $modify(SuperExtraEvenMoreForcePrioUI, EditorUI) {
-    struct Fields {
-        std::unordered_set<CCTextInputNode*> forceTouchPrio;
-    };
-
-    $override
-    bool ccTouchBegan(CCTouch* touch, CCEvent* event) {
-        for (auto input : m_fields->forceTouchPrio) {
-            if (nodeIsVisible(input) && CCRect(
-                input->getPosition() - input->getScaledContentSize() / 2,
-                input->getScaledContentSize()
-            ).containsPoint(input->getParent()->convertTouchToNodeSpace(touch))) {
-                return input->ccTouchBegan(touch, event);
-            }
-        }
-        return EditorUI::ccTouchBegan(touch, event);
-    }
-};
 
 //// Free-standing helpers
 std::vector<GameObject*> be::getSelectedObjects(EditorUI* ui) {
@@ -44,10 +21,6 @@ std::vector<GameObject*> be::getSelectedObjects(EditorUI* ui) {
     }
 }
 
-void be::evilForceTouchPrio(EditorUI* ui, CCTextInputNode* input) {
-    static_cast<SuperExtraEvenMoreForcePrioUI*>(ui)->m_fields->forceTouchPrio.insert(input);
-}
-
 //// Editor exit events
 static Ref<CCLayer> SCENE_TO_RETURN_TO = nullptr;
 class $modify(GameManager) {
@@ -58,7 +31,7 @@ class $modify(GameManager) {
             EditorExitEvent().send();
         }
         if (SCENE_TO_RETURN_TO) {
-            cocos::switchToScene(SCENE_TO_RETURN_TO);
+            cocos::switchToScene(SCENE_TO_RETURN_TO, true);
             this->fadeInMenuMusic();
             SCENE_TO_RETURN_TO = nullptr;
         }

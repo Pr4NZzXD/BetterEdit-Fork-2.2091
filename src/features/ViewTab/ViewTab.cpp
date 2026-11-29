@@ -18,7 +18,7 @@
 using namespace geode::prelude;
 
 class $modify(GameObjectExtra, GameObject) {
-    $override
+    // Not a hook: GameObject has no such function in the 2.2091 bindings
     void updateVisibility() {
         this->setVisible(m_bVisible || !this->shouldHide());
     }

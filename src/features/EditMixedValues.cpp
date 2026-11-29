@@ -157,6 +157,9 @@ protected:
         // m_config.nextFreeFunction will never be an empty object because the
         // button for the callback is only created if the function is present
         m_config.nextFreeFunction(sender);
+        // GD writes the result into its own (hidden) input and the objects, so 
+        // refresh our input from the objects
+        this->updateLabel();
     }
 
     bool isMixed() const {
@@ -207,12 +210,26 @@ public:
 
     void replace(CCTextInputNode*& inputMember, CCNode* menu) {
         if (!menu) return;
-        inputMember = m_input->getInputNode();
+
+        // Geode v6's TextInput is no longer a wrapper around CCTextInputNode, 
+        // so we can't hand ours over to GD through `inputMember`. Instead GD's 
+        // original input is kept alive (GD still reads it) but hidden and 
+        // made non-interactive, and our input is shown in its place
+        if (inputMember) {
+            inputMember->setTouchEnabled(false);
+        }
+        menu->setVisible(false);
+        if (auto asMenu = typeinfo_cast<CCMenu*>(menu)) {
+            asMenu->setEnabled(false);
+        }
         
         this->setPosition(menu->getPosition());
         menu->getParent()->addChild(this);
 
-        this->setID(menu->getID());
+        auto menuID = std::string(menu->getID());
+        // Avoid two nodes having the same ID
+        menu->setID(menuID + "-hidden");
+        this->setID(menuID);
         // Try to match all of the menu's existing stuff to the new menu
         for (auto child : CCArrayExt<CCNode*>(menu->getChildren())) {
             // First check using ID to avoid type casting overhead
@@ -239,7 +256,6 @@ public:
             }
         }
 
-        menu->removeFromParent();
     }
 
     void updateLabel() {
@@ -247,8 +263,7 @@ public:
         if (this->isMixed()) {
             auto minmax = this->getMinMax();
             m_input->setEnabled(false);
-            m_input->getInputNode()->m_textLabel->setOpacity(255);
-            m_input->defocus();
+            m_input->unfocus();
             m_unmixBtn->setVisible(true);
             m_input->setString(fmt::format("{}..{}", minmax.min, minmax.max));
         }
