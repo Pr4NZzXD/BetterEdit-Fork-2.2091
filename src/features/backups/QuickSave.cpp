@@ -4,7 +4,18 @@
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/binding/LocalLevelManager.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+// Header path of Level ID API differs between versions / CLI layouts, so try all known ones
+#if __has_include(<cvolton.level-id-api/include/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/include/EditorIDs.hpp>
+#elif __has_include(<cvolton.level-id-api/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/EditorIDs.hpp>
+#elif __has_include(<cvolton.level-id-api/api/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/api/EditorIDs.hpp>
+#elif __has_include(<EditorIDs.hpp>)
+    #include <EditorIDs.hpp>
+#else
+    #error "EditorIDs.hpp not found: check build/geode-deps/cvolton.level-id-api in the CI log"
+#endif
 #include <hjfod.gmd-api/include/GMD.hpp>
 #include <utils/HolyUB.hpp>
 #include <utils/GmdPath.hpp>
@@ -32,19 +43,18 @@ void createAutoSave(LevelEditorLayer* lel) {
 static bool SKIP_NEXT_LLM_SAVE = false;
 class $modify(GManager) {
 	$override
-	bool save(bool async) {
+	void save() {
         auto isLLM = static_cast<LocalLevelManager*>(static_cast<GManager*>(this)) == LocalLevelManager::get();
 		if (isLLM && SKIP_NEXT_LLM_SAVE) {
             SKIP_NEXT_LLM_SAVE = false;
-            return true;
+            return;
 		}
-        auto ret = GManager::save(async);
+        GManager::save();
         // If we have succesfully saved local levels, we can delete the temp quick save directory
-        if (isLLM && ret) {
+        if (isLLM) {
             (void)asp::fs::removeDirAll(getQuickSaveDir(), false);
             (void)asp::fs::removeDirAll(getAutoSaveDir(), false);
         }
-        return ret;
 	}
 };
 class $modify(EditorPauseLayer) {
