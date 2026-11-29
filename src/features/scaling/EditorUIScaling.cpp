@@ -128,6 +128,13 @@ class $modify(ScaledUI, EditorUI) {
         float scale = Mod::get()->getSettingValue<double>("scale-factor");
         auto size = CCDirector::get()->getWinSize();
 
+        // At 1.0 there is nothing to scale; the code below also moves menus 
+        // around (anchors, positions) which breaks the default layout on 
+        // newer GD / Node IDs versions, so leave the UI untouched
+        if (fabsf(scale - 1.f) < 0.0001f) {
+            return true;
+        }
+
         if (auto slider = this->getChildByType<Slider>(0)) {
             slider->ignoreAnchorPointForPosition(false);
             slider->setContentSize(ccp(0, 0));
@@ -236,7 +243,9 @@ class $modify(ScaledUI, EditorUI) {
 
         // Make the builds tabs be center-aligned
         auto winSize = CCDirector::get()->getWinSize();
-        this->getChildByID("build-tabs-menu")->setPositionX(winSize.width / 2);
+        if (auto buildTabs = this->getChildByID("build-tabs-menu")) {
+            buildTabs->setPositionX(winSize.width / 2);
+        }
 
         return true;
     }
