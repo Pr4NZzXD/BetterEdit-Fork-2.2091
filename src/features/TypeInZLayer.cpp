@@ -19,33 +19,9 @@ class $modify(TypeInUI, EditorUI) {
         if (!EditorUI::init(lel))
             return false;
         
-        auto layerMenu = this->getChildByID("layer-menu");
-        layerMenu->setContentSize({ 130, layerMenu->getContentSize().height });
-
-        // Otherwise it clippety clips off the screen
-        layerMenu->setPositionX(layerMenu->getPositionX() - 12  );
-
-        auto layerLockSpr = CCSprite::createWithSpriteFrameName("GJ_lockGray_001.png");
-        layerLockSpr->setScale(.75f);
-        auto layerLockBtn = CCMenuItemSpriteExtra::create(
-            layerLockSpr, this, menu_selector(TypeInUI::onLockLayer)
-        );
-        layerLockBtn->setID("lock-layer"_spr);
-        layerMenu->insertBefore(layerLockBtn, nullptr);
-
-        // Next free layer button
-        auto nextFreeSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_02_001.png");
-        nextFreeSpr->setScale(0.54f);
-        nextFreeSpr->setOpacity(175);
-        nextFreeSpr->setFlipX(true);
-        
-        auto nextFreeBtn = CCMenuItemSpriteExtra::create(
-            nextFreeSpr, this, menu_selector(TypeInUI::onNextFreeLayer)
-        );
-        nextFreeBtn->setID("next-free-layer-button"_spr);
-        layerMenu->addChild(nextFreeBtn);
-
-        layerMenu->updateLayout();
+        // The layer menu is left untouched (no resizing, no moving, no extra 
+        // lock / next free buttons): changing it stretched the layer controls 
+        // when changing layers. Only typing the layer number is kept.
         
         auto proxy = EditableBMLabelProxy::replace(
             m_currentLayerLabel, this, 40.f, "Z",
@@ -58,17 +34,8 @@ class $modify(TypeInUI, EditorUI) {
         );
         m_currentLayerLabel = proxy;
 
-        // Delete the existing layer lock button that's just an overlay on the text
-        if (auto lock = this->getChildByIDRecursive("lock-layer-button")) {
-            lock->removeFromParent();
-        }
-
-        // setVisible is used by GD but setOpacity is not :-)
-        static_cast<CCSprite*>(this->getChildByID("layer-locked-sprite"))->setOpacity(0);
-
-        m_fields->onUIHide = UIShowEvent(this).listen([this, nextFreeBtn](bool show) {
+        m_fields->onUIHide = UIShowEvent(this).listen([this](bool show) {
             m_currentLayerLabel->setVisible(show);
-            nextFreeBtn->setVisible(show);
             this->updateLockBtn(show);
         });
         
@@ -76,13 +43,17 @@ class $modify(TypeInUI, EditorUI) {
     }
 
     void updateLockBtn(bool show) {
+        auto onAll = m_editorLayer->m_currentLayer == -1;
+        auto layerLocked = !onAll && m_editorLayer->isLayerLocked(m_editorLayer->m_currentLayer);
+        if (m_currentLayerLabel) {
+            m_currentLayerLabel->setColor(layerLocked ? ccc3(255, 150, 0) : ccc3(255, 255, 255));
+        }
+
         auto layerMenu = this->getChildByID("layer-menu");
         if (!layerMenu) return;
         auto lockBtn = static_cast<CCMenuItemSpriteExtra*>(layerMenu->getChildByID("lock-layer"_spr));
         if (!lockBtn) return;
         const char* sprite = "GJ_lock_open_001.png";
-        auto onAll = m_editorLayer->m_currentLayer == -1;
-        auto layerLocked = !onAll && m_editorLayer->isLayerLocked(m_editorLayer->m_currentLayer);
         
         if (onAll) {
             sprite = "GJ_lockGray_001.png";

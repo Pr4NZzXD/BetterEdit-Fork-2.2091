@@ -16,7 +16,9 @@ class $modify(ScrollBackLayer, EditorPauseLayer) {
         if (!EditorPauseLayer::init(lel))
             return false;
 
+        // The menu may not exist in every GD / Node IDs version
         auto menu = this->getChildByID("small-actions-menu");
+        if (!menu) return true;
         
         auto resetScrollSpr = ButtonSprite::create(
             "Reset\nScroll", 30, 0, .4f, true,

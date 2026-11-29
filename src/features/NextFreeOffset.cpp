@@ -37,6 +37,7 @@ class $modify(SetGroupIDLayer) {
             return false;
         
         auto nextFreeMenu = m_mainLayer->getChildByID("next-free-menu");
+        if (!nextFreeMenu) return true;
         auto nextFreeOffset = NextFreeOffsetInput<GroupIDSource>::create();
         nextFreeOffset->setID("next-free-offset-input"_spr);
         nextFreeMenu->addChild(nextFreeOffset);

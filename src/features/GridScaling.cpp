@@ -32,7 +32,14 @@ class $modify(GridUI, EditorUI) {
         if (!EditorUI::init(lel))
             return false;
         
-        if (!Mod::get()->template getSettingValue<bool>("grid-size-controls")) {
+        // The custom grid size controls of BetterEdit are disabled on purpose 
+        // (set to true to bring them back). Reset to the default grid size so 
+        // a previously saved size can't stay active without any way to change it
+        constexpr bool ADD_GRID_CONTROLS = false;
+        if (!ADD_GRID_CONTROLS || !Mod::get()->template getSettingValue<bool>("grid-size-controls")) {
+            if (!ADD_GRID_CONTROLS) {
+                Mod::get()->setSavedValue("grid-size", 30.f);
+            }
             return true;
         }
  
@@ -95,10 +102,12 @@ class $modify(GridUI, EditorUI) {
         Mod::get()->setSavedValue("grid-size", nuevoValue);
         this->updateGridNodeSize();
         if (updateInput) {
-            static_cast<TextInput*>(
-                this->getChildByID("grid-size-controls"_spr)
-                    ->getChildByID("grid-size-input"_spr)
-            )->setString(numToString(nuevoValue));
+            // The controls may not exist (disabled)
+            if (auto controls = this->getChildByID("grid-size-controls"_spr)) {
+                if (auto input = static_cast<TextInput*>(controls->getChildByID("grid-size-input"_spr))) {
+                    input->setString(numToString(nuevoValue));
+                }
+            }
         }
         // Show grid if the size is not default
         if (roundf(nuevoValue) != 30 && Mod::get()->template getSettingValue<bool>("show-grid-on-size-change")) {

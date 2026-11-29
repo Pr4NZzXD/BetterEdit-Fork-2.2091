@@ -16,6 +16,13 @@ class $modify(HideButtonUI, EditorUI) {
         if (!EditorUI::init(lel))
             return false;
         
+        // The hide UI eye button of BetterEdit is disabled on purpose
+        // (set to true to bring it back)
+        constexpr bool ADD_HIDE_BUTTON = false;
+        if (!ADD_HIDE_BUTTON) {
+            return true;
+        }
+
         if (auto menu = this->getChildByID("undo-menu")) {
             auto unhideSpr = CircleButtonSprite::createWithSpriteFrameName(
                 "eye-off.png"_spr, 1.f, CircleBaseColor::Gray, CircleBaseSize::Tiny
