@@ -1,4 +1,3 @@
-
 #include <Geode/modify/EditorPauseLayer.hpp>
 #include <Geode/ui/BasedButtonSprite.hpp>
 #include <Geode/binding/GameToolbox.hpp>
@@ -6,13 +5,33 @@
 
 using namespace geode::prelude;
 
+// "guidelines-menu" does not exist in every GD / Node IDs version; fall back to 
+// our own menu so the pause layer never crashes
+static CCNode* getAboutMenu(CCNode* pauseLayer) {
+    if (auto menu = pauseLayer->getChildByID("guidelines-menu")) {
+        return menu;
+    }
+    if (auto menu = pauseLayer->getChildByID("about-menu"_spr)) {
+        return menu;
+    }
+    auto winSize = CCDirector::get()->getWinSize();
+    auto menu = CCMenu::create();
+    menu->setID("about-menu"_spr);
+    menu->setPosition(winSize.width - 30.f, 30.f);
+    menu->setContentSize(ccp(40.f, 40.f));
+    menu->setZOrder(10);
+    pauseLayer->addChild(menu);
+    return menu;
+}
+
 class $modify(AboutBEPauseLayer, EditorPauseLayer) {
     $override
     bool init(LevelEditorLayer* lel) {
         if (!EditorPauseLayer::init(lel))
             return false;
 
-        auto menu = this->getChildByID("guidelines-menu");
+        auto menu = getAboutMenu(this);
+        if (!menu) return true;
 
         auto spr = CCSprite::createWithSpriteFrameName("be-button.png"_spr);
         spr->setScale(.92f);
@@ -58,13 +77,16 @@ class $modify(AboutBEPauseLayer, EditorPauseLayer) {
     void markButtonAsHighlighted() {
         Mod::get()->setSavedValue("highlighted-be-button", true);
         auto overlay = this->getChildByID("be-highlight-overlay"_spr);
+        if (!overlay) return;
         {
             auto btn = overlay->getChildByID("about"_spr);
-            auto menu = this->getChildByID("guidelines-menu");
-            auto ref = Ref(btn);
-            btn->removeFromParent();
-            menu->addChild(btn);
-            menu->updateLayout();
+            auto menu = getAboutMenu(this);
+            if (btn && menu) {
+                auto ref = Ref(btn);
+                btn->removeFromParent();
+                menu->addChild(btn);
+                menu->updateLayout();
+            }
         }
         overlay->runAction(CCSequence::create(
             CCFadeTo::create(.25f, 0),
