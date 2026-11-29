@@ -12,6 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         config:
+        - name: Windows
+          os: windows-latest
+
         - name: Android32
           os: ubuntu-latest
           target: Android32
@@ -19,6 +22,13 @@ jobs:
         - name: Android64
           os: ubuntu-latest
           target: Android64
+
+        - name: macOS
+          os: macos-latest
+
+        - name: iOS
+          os: macos-latest
+          target: iOS
 
     name: ${{ matrix.config.name }}
     runs-on: ${{ matrix.config.os }}
@@ -34,6 +44,13 @@ jobs:
           bindings-ref: main
           combine: true
           target: ${{ matrix.config.target }}
+
+      - name: Debug - list level-id-api headers
+        if: failure()
+        shell: bash
+        run: |
+          find build/geode-deps -maxdepth 3 2>/dev/null | head -80
+          find . -ipath '*level-id-api*' -name '*.hpp' 2>/dev/null | head -40
   
   package:
     name: Package builds
