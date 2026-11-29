@@ -4,7 +4,6 @@
 #include <Geode/binding/GameManager.hpp>
 #include <Geode/utils/cocos.hpp>
 #include <utils/Editor.hpp>
-#include <alphalaneous.editortab_api/include/EditorTabAPI.hpp>
 
 using namespace geode::prelude;
 
@@ -201,7 +200,8 @@ public:
         m_editorUI->m_editButtonBar->setVisible(false);
 
         // If we're not showing, we don't need to update the menu layout, just return
-        if (!show || alpha::editor_tabs::getCurrentMode() != Ok(alpha::editor_tabs::EDIT)) {
+        // m_selectedMode: 1 = delete, 2 = build, 3 = edit
+        if (!show || m_editorUI->m_selectedMode != 3) {
             this->setVisible(false);
             return;
         }
@@ -345,12 +345,6 @@ class $modify(MoreButtonsUI, EditorUI) {
         // Create the custom edit menu
         (void)CustomEditMenu::get(this, true);
 
-        alpha::editor_tabs::addTabSwitchCallback([this](ZStringView) {
-            if (auto menu = CustomEditMenu::get(this)) {
-                menu->updateMenu();
-            }
-        });
-
         return true;
     }
 
@@ -364,6 +358,15 @@ class $modify(MoreButtonsUI, EditorUI) {
     // EditorUI::moveObjectCall was resolving to the wrong callback for some reason
     void onMyMoveObject(CCObject* sender) {
         this->moveObjectCall(static_cast<EditCommand>(sender->getTag()));
+    }
+
+    // Refresh the custom edit menu whenever the editor mode changes
+    $override
+    void toggleMode(CCObject* sender) {
+        EditorUI::toggleMode(sender);
+        if (auto menu = CustomEditMenu::get(this)) {
+            menu->updateMenu();
+        }
     }
 
     $override
