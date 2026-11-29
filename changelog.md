@@ -1,5 +1,14 @@
 # BetterEdit 6
 
+## v6.11.1
+ * Fix the <cc>editor and pause menu</c> crashing on newer Geode / Node IDs versions: when a menu BetterEdit wants to use can't be found, the feature is now skipped (and a warning is logged) instead of crashing
+ * Fix <co>Edit Group</c> crashing when opening it
+ * Fix <cj>Scale</c> control showing two number inputs on top of each other. BetterEdit now uses the ones from vanilla GD and <cc>Snap</c> still works with them
+ * Fix the <cy>layer controls</c> getting stretched when changing layers. The <cj>Lock Layer</c> and <cj>Next Free Layer</c> buttons now sit in their own row above the layer controls
+ * Fix the editor UI being moved around by <cg>UI Scale</c> even when it is set to 1.0
+ * Add settings to show the <cg>Hide UI</c> eye button and the <cg>Grid Size Controls</c>. Both are now <cr>off by default</c>
+ * Fix build errors on Android (<cy>Level ID API</c> header location and the new <cj>GManager::save</c> signature)
+
 ## v6.10.0
  * Scrap the WIP features as they were never going to be finished :(
 
