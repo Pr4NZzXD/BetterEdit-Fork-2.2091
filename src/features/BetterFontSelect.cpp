@@ -1,3 +1,9 @@
+#include <Geode/platform/platform.hpp>
+
+// Class ini di bindings GD 2.2091 ditandai missing(win, ios),
+// jadi cuma bisa di-compile untuk Android dan macOS.
+#if !defined(GEODE_IS_WINDOWS) && !defined(GEODE_IS_IOS)
+
 #include <Geode/ui/Scrollbar.hpp>
 #include <Geode/ui/ScrollLayer.hpp>
 #include <Geode/Bindings.hpp>
@@ -137,3 +143,5 @@ class $modify(BetterSelectFontLayer, SelectFontLayer) {
         return true;
     }
 };
+
+#endif
