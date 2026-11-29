@@ -1,3 +1,9 @@
+#include <Geode/platform/platform.hpp>
+
+// Class ini di bindings GD 2.2091 ditandai missing(win, ios),
+// jadi cuma bisa di-compile untuk Android dan macOS.
+#if !defined(GEODE_IS_WINDOWS) && !defined(GEODE_IS_IOS)
+
 #include <Geode/modify/EditorOptionsLayer.hpp>
 
 using namespace geode::prelude;
@@ -18,3 +24,5 @@ class $modify(EditorOptionsLayer) {
         m_buttonsPerRowLabel->setString(std::to_string(m_buttonsPerRow).c_str());
     }
 };
+
+#endif
