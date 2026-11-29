@@ -183,48 +183,9 @@ class $modify(SnappableScaleControl, GJScaleControl) {
         m_sliderXY->addChild(snapLinesXY);
         m_sliderXY->m_touchLogic->setZOrder(1);
         
-        m_scaleXLabel->setPositionX(-30);
-        m_scaleYLabel->setPositionX(-30);
-        m_scaleLabel->setPositionX(-25);
-
-        auto inputX = TextInput::create(50, "Num");
-        inputX->setScale(.8f);
-        inputX->setID("input-x"_spr);
-        inputX->setPosition(30, m_scaleXLabel->getPositionY());
-        inputX->setCommonFilter(CommonFilter::Float);
-        inputX->setCallback([this](auto const& str) {
-            if (auto scale = numFromString<float>(str)) {
-                m_delegate->scaleXChanged(*scale, m_scaleLocked);
-                m_sliderX->setValue(this->valueFromScale(*scale));
-            }
-        });
-        this->addChild(inputX);
-
-        auto inputY = TextInput::create(50, "Num");
-        inputY->setScale(.8f);
-        inputY->setID("input-y"_spr);
-        inputY->setPosition(30, m_scaleYLabel->getPositionY());
-        inputY->setCommonFilter(CommonFilter::Float);
-        inputY->setCallback([this](auto const& str) {
-            if (auto scale = numFromString<float>(str)) {
-                m_delegate->scaleYChanged(*scale, m_scaleLocked);
-                m_sliderY->setValue(this->valueFromScale(*scale));
-            }
-        });
-        this->addChild(inputY);
-
-        auto inputXY = TextInput::create(50, "Num");
-        inputXY->setScale(.8f);
-        inputXY->setID("input-xy"_spr);
-        inputXY->setPosition(25, m_scaleLabel->getPositionY());
-        inputXY->setCommonFilter(CommonFilter::Float);
-        inputXY->setCallback([this](auto const& str) {
-            if (auto scale = numFromString<float>(str)) {
-                m_delegate->scaleXYChanged(*scale, *scale, m_scaleLocked);
-                m_sliderXY->setValue(this->valueFromScale(*scale));
-            }
-        });
-        this->addChild(inputXY);
+        // GD now has its own number inputs for scale (m_scaleXInput etc.), so 
+        // BetterEdit no longer adds its own on top of them and the vanilla 
+        // labels are left where GD puts them
 
         auto menu = m_scaleLockButton->getParent();
         menu->setID("lock-menu"_spr);
@@ -330,26 +291,12 @@ class $modify(SnappableScaleControl, GJScaleControl) {
 
     $override
     void ccTouchMoved(CCTouch* touch, CCEvent* event) {
-        auto inputX = this->getInputX();
-        auto inputY = this->getInputY();
-        auto inputXY = this->getInputXY();
-
-        // On some platforms, for some reason, the inputs may not have been 
-        // created, in which case just abort mission and let vanilla handle
-        if (!inputX || !inputY || !inputXY) {
-            return GJScaleControl::ccTouchMoved(touch, event);
-        }
-
         // Call original without the delegate so it doesn't fire unnecessary 
         // scaleXChanged / etc. events
         auto delegate = m_delegate;
         m_delegate = nullptr;
         GJScaleControl::ccTouchMoved(touch, event);
         m_delegate = delegate;
-
-        inputX->unfocus();
-        inputY->unfocus();
-        inputXY->unfocus();
 
         auto scaleX = this->scaleFromValue(m_sliderX->getThumb()->getValue());
         auto scaleY = this->scaleFromValue(m_sliderY->getThumb()->getValue());
@@ -364,12 +311,12 @@ class $modify(SnappableScaleControl, GJScaleControl) {
         if (m_scaleButtonType == ScaleButtonType::X) {
             m_delegate->scaleXChanged(scaleX, m_scaleLocked);
             m_sliderX->setValue(this->valueFromScale(scaleX));
-            inputX->setString(numToString(scaleX, 3));
+            this->updateLabelX(this->valueFromScale(scaleX));
         }
         else if (m_scaleButtonType == ScaleButtonType::Y) {
             m_delegate->scaleYChanged(scaleY, m_scaleLocked);
             m_sliderY->setValue(this->valueFromScale(scaleY));
-            inputY->setString(numToString(scaleY, 3));
+            this->updateLabelY(this->valueFromScale(scaleY));
         }
         else {
             float scale = scaleX;
@@ -381,7 +328,7 @@ class $modify(SnappableScaleControl, GJScaleControl) {
                 m_delegate->scaleXYChanged(scaleX, scaleX * ratio, m_scaleLocked);
             }
             m_sliderXY->setValue(this->valueFromScale(scale));
-            inputXY->setString(numToString(scale, 3));
+            this->updateLabelXY(this->valueFromScale(scale));
         }
     }
 
@@ -604,7 +551,7 @@ class $modify(EditorUI) {
         if (objs) {
             auto orig = static_cast<GameObject*>(objs->firstObject())->getRotation();
             m_fields->lockRotationPosition = lockPos;
-            this->rotateObjects(objs, -orig + angle, m_pivotPoint, false);
+            this->rotateObjects(objs, -orig + angle, m_pivotPoint);
             m_fields->lockRotationPosition = false;
         }
     }
