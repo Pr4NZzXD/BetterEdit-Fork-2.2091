@@ -4,6 +4,7 @@
 #include <Geode/binding/GameManager.hpp>
 #include <Geode/utils/cocos.hpp>
 #include <utils/Editor.hpp>
+#include <alphalaneous.editortab_api/include/EditorTabAPI.hpp>
 
 using namespace geode::prelude;
 
@@ -196,12 +197,18 @@ public:
     }
 
     void updateMenu(bool show = true) {
+        // The edit button bar may not exist (yet) depending on GD / editor tab 
+        // API version, don't crash in that case
+        if (!m_editorUI->m_editButtonBar) {
+            this->setVisible(false);
+            return;
+        }
+
         // Hide the original
         m_editorUI->m_editButtonBar->setVisible(false);
 
         // If we're not showing, we don't need to update the menu layout, just return
-        // m_selectedMode: 1 = delete, 2 = build, 3 = edit
-        if (!show || m_editorUI->m_selectedMode != 3) {
+        if (!show || alpha::editor_tabs::getCurrentMode() != Ok(alpha::editor_tabs::EDIT)) {
             this->setVisible(false);
             return;
         }
@@ -337,19 +344,32 @@ class $modify(MoreButtonsUI, EditorUI) {
         this->addMoveButton("move-left-unit-button"_spr,  "edit_leftBtn_001.png",  EditCommandExt::UnitLeft);
         this->addMoveButton("move-right-unit-button"_spr, "edit_rightBtn_001.png", EditCommandExt::UnitRight);
 
-        m_editButtonBar->reloadItems(
-            GameManager::get()->getIntGameVariable("0049"),
-            GameManager::get()->getIntGameVariable("0050")
-        );
+        if (m_editButtonBar) {
+            m_editButtonBar->reloadItems(
+                GameManager::get()->getIntGameVariable("0049"),
+                GameManager::get()->getIntGameVariable("0050")
+            );
+        }
+        else {
+            log::warn("EditorUI::m_editButtonBar is null, skipping extra move buttons");
+        }
 
         // Create the custom edit menu
         (void)CustomEditMenu::get(this, true);
+
+        alpha::editor_tabs::addTabSwitchCallback([this](ZStringView) {
+            if (auto menu = CustomEditMenu::get(this)) {
+                menu->updateMenu();
+            }
+        });
 
         return true;
     }
 
     void addMoveButton(const char* id, const char* spr, EditCommand command) {
+        if (!m_editButtonBar || !m_editButtonBar->m_buttonArray) return;
         auto btn = this->getSpriteButton(spr, menu_selector(MoreButtonsUI::onMyMoveObject), nullptr, .9f);
+        if (!btn) return;
         btn->setID(id);
         btn->setTag(static_cast<int>(command));
         m_editButtonBar->m_buttonArray->addObject(btn);
@@ -358,15 +378,6 @@ class $modify(MoreButtonsUI, EditorUI) {
     // EditorUI::moveObjectCall was resolving to the wrong callback for some reason
     void onMyMoveObject(CCObject* sender) {
         this->moveObjectCall(static_cast<EditCommand>(sender->getTag()));
-    }
-
-    // Refresh the custom edit menu whenever the editor mode changes
-    $override
-    void toggleMode(CCObject* sender) {
-        EditorUI::toggleMode(sender);
-        if (auto menu = CustomEditMenu::get(this)) {
-            menu->updateMenu();
-        }
     }
 
     $override
