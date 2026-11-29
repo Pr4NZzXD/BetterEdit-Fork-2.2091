@@ -4,7 +4,18 @@
 #include <Geode/utils/JsonValidation.hpp>
 #include <utils/GmdPath.hpp>
 #include <hjfod.gmd-api/include/GMD.hpp>
-#include <cvolton.level-id-api/include/EditorIDs.hpp>
+// Header path of Level ID API differs between versions / CLI layouts, so try all known ones
+#if __has_include(<cvolton.level-id-api/include/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/include/EditorIDs.hpp>
+#elif __has_include(<cvolton.level-id-api/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/EditorIDs.hpp>
+#elif __has_include(<cvolton.level-id-api/api/EditorIDs.hpp>)
+    #include <cvolton.level-id-api/api/EditorIDs.hpp>
+#elif __has_include(<EditorIDs.hpp>)
+    #include <EditorIDs.hpp>
+#else
+    #error "EditorIDs.hpp not found: check build/geode-deps/cvolton.level-id-api in the CI log"
+#endif
 #include <matjson/stl_serialize.hpp>
 #include <fmt/chrono.h>
 
