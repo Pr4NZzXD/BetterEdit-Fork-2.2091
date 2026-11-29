@@ -4,7 +4,13 @@
 #include <Geode/binding/GameManager.hpp>
 #include <Geode/utils/cocos.hpp>
 #include <utils/Editor.hpp>
-#include <alphalaneous.editortab_api/include/EditorTabAPI.hpp>
+// Editor Tab API is optional here: if CI / the dependency does not provide the 
+// header, the custom edit menu is simply left out and only the extra move 
+// buttons are added to the normal edit button bar
+#if __has_include(<alphalaneous.editortab_api/include/EditorTabAPI.hpp>)
+    #include <alphalaneous.editortab_api/include/EditorTabAPI.hpp>
+    #define BE_HAS_EDITORTAB_API 1
+#endif
 
 using namespace geode::prelude;
 
@@ -67,6 +73,7 @@ public:
     }
 };
 
+#ifdef BE_HAS_EDITORTAB_API
 class CustomEditMenu : public CCNode {
 protected:
     EditorUI* m_editorUI;
@@ -319,6 +326,7 @@ public:
         this->setScale(m_editorUI->m_editButtonBar->getScale());
     }
 };
+#endif
 
 class $modify(MoreButtonsUI, EditorUI) {
     $override
@@ -354,6 +362,7 @@ class $modify(MoreButtonsUI, EditorUI) {
             log::warn("EditorUI::m_editButtonBar is null, skipping extra move buttons");
         }
 
+#ifdef BE_HAS_EDITORTAB_API
         // Create the custom edit menu
         (void)CustomEditMenu::get(this, true);
 
@@ -362,6 +371,7 @@ class $modify(MoreButtonsUI, EditorUI) {
                 menu->updateMenu();
             }
         });
+#endif
 
         return true;
     }
@@ -380,6 +390,7 @@ class $modify(MoreButtonsUI, EditorUI) {
         this->moveObjectCall(static_cast<EditCommand>(sender->getTag()));
     }
 
+#ifdef BE_HAS_EDITORTAB_API
     $override
     void resetUI() {
         EditorUI::resetUI();
@@ -387,8 +398,10 @@ class $modify(MoreButtonsUI, EditorUI) {
             menu->updateMenu();
         }
     }
+#endif
 };
 
+#ifdef BE_HAS_EDITORTAB_API
 class $modify(EditButtonBar) {
     $override
     void loadFromItems(CCArray* items, int r, int c, bool unkBool) {
@@ -400,3 +413,4 @@ class $modify(EditButtonBar) {
         }
     }
 };
+#endif
